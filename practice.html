@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beginner Chess: Tactics and Special Moves</title>
+<meta name="claude:search" content="An interactive chess lesson for beginners on a realistic wooden board. Students click to find a fork, try to move a pinned knight, set up a skewer, and practice castling, pawn promotion and en passant with instant feedback. Looks like a classic chess set on a walnut table.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f4ead8;--gold:#e8c060;--card:#3a2a1f;--ok:#7bc47f;--no:#e8705f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:17px;padding:20px 16px 40px;background:radial-gradient(ellipse at 50% 0,#4a3424,#1c130d 70%) fixed}
+h1,h2{font-family:"Playfair Display",Georgia,serif;margin:0}
+h1{font-size:clamp(28px,6vw,42px);color:var(--gold)}
+.sub{opacity:.8;margin:4px 0 16px}
+.tg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.tg b{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);width:100px}
+.tg button{font:inherit;color:var(--ink);background:#2a1d14;border:1px solid #6b4b33;border-radius:6px;padding:6px 16px;cursor:pointer}
+.tg button.on{background:var(--gold);color:#2a1a0c;border-color:var(--gold)}
+.wrap{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-top:18px}
+.bw{--s:min(88vw,520px);flex:none}
+.frame{padding:14px;border-radius:8px;background:linear-gradient(135deg,#5a3b24,#3b2415 60%,#4e321f);box-shadow:0 14px 34px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.15)}
+.board{position:relative;width:var(--s);height:var(--s);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));box-shadow:0 0 0 2px #2a1a0e}
+.sq{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)/8*.78);line-height:1;cursor:pointer;user-select:none;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",serif}
+.sq.l{background:repeating-linear-gradient(92deg,rgba(120,80,30,.07) 0 2px,transparent 2px 7px),linear-gradient(135deg,#f3e1bf,#e6cb9b)}
+.sq.d{background:repeating-linear-gradient(92deg,rgba(0,0,0,.07) 0 2px,transparent 2px 7px),linear-gradient(135deg,#ad7a4d,#8c5c36)}
+.sq i{position:absolute;left:3px;bottom:1px;font:600 11px Georgia,serif;opacity:.7;color:#4a2f1a}
+.sq.d i{color:#f3e1bf}
+.sq.dest::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(30,70,25,.42)}
+.sq.good::before,.sq.bad::before,.sq.pick::before{content:"";position:absolute;inset:0;background:rgba(80,170,70,.5)}
+.sq.bad::before{background:rgba(210,60,45,.5)}.sq.pick::before{background:rgba(255,225,80,.55)}
+.pc{position:relative;z-index:1;width:74%;height:74%;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.4))}
+.w{fill:#fbf5e4;stroke:#3a2a1c;stroke-width:1.6;stroke-linejoin:round}
+.b{fill:#1d1612;stroke:#7a6755;stroke-width:1.2;stroke-linejoin:round}
+.board>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.board>svg line{stroke-width:.11;stroke-linecap:round;stroke-dasharray:8;stroke-dashoffset:8;animation:dr .7s forwards;opacity:.9}
+@keyframes dr{to{stroke-dashoffset:0}}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.panel{flex:1;min-width:280px;max-width:520px}
+.panel h2{font-size:32px;color:var(--gold)}
+.def{margin:6px 0 12px}
+.task{margin:0 0 14px;padding-left:12px;border-left:3px solid var(--gold);font-style:italic}
+.fb{min-height:88px;background:var(--card);border-left:6px solid #8a6a4a;border-radius:6px;padding:12px 14px;margin-bottom:12px}
+.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--no)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.btns button{font:inherit;font-size:15px;background:#2a1d14;color:var(--ink);border:1px solid #6b4b33;border-radius:6px;padding:6px 14px;cursor:pointer}
+.btns button:disabled{opacity:.35;cursor:default}
+.ask{font-size:15px;opacity:.9}.ask span{color:var(--gold);font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Beginner Chess: Tactics &amp; Special Moves</h1>
+<div class="sub">Click the board, read the feedback, and press Hint if you get stuck.</div>
+<div class="tg" id="g1"><b>Tactics</b></div>
+<div class="tg" id="g2"><b>Special moves</b></div>
+<div class="wrap">
+ <div class="bw"><div class="frame"><div class="board" id="board"></div></div></div>
+ <div class="panel">
+  <h2 id="name"></h2><p class="def" id="def"></p><p class="task" id="task"></p>
+  <div class="fb" id="fb"></div>
+  <div class="btns" id="promo"></div>
+  <div class="btns"><button id="hint">Hint</button><button id="show">Show answer</button><button id="next" disabled>Next step ▶</button><button id="reset">Reset</button></div>
+  <div class="ask" id="ask"></div>
+ </div>
+</div>
+<script>
+const GL={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"},FILES="abcdefgh",GR="#2e9d4f",RD="#d03a30",GY="#6b5238";
+const T={
+fork:{g:1,name:"The Fork",def:"A fork is when one piece attacks two or more enemy pieces at the same time.",
+ task:"Move the white knight to the square that attacks BOTH the black king and the black rook.",
+ pcs:{d5:"wN",e8:"bK",a8:"bR",e1:"wK"},from:"d5",ans:["c7"],lines:["e8","a8"],
+ hint:"A knight moves in an L-shape. Which landing square is an L-shape away from both e8 and a8?",
+ ok:"Fork! The knight on c7 attacks the king and the rook at once. Press Next step to see what happens.",
+ no:"That square doesn’t attack two valuable targets. Look for a square that hits the king AND the rook.",
+ script:[["e8","f7","Black must save the king (check!) and cannot save the rook too…"],["c7","a8","…so the knight captures the rook. The fork wins material!"]],
+ ask:"Can this piece attack more than one target?"},
+pin:{g:1,name:"The Pin",def:"A pin is when a piece cannot safely move because it would expose a more valuable piece behind it.",
+ task:"The white bishop pins the black knight. Click the knight, then try to move it.",
+ pcs:{b5:"wB",c6:"bN",e8:"bK",e1:"wK"},from:"c6",pin:true,
+ hint:"Imagine a line from the bishop through the knight. What piece is at the end of it?",
+ ask:"What valuable piece is standing behind the piece I’m attacking?"},
+skewer:{g:1,name:"The Skewer",def:"A skewer attacks a valuable piece first, with another piece behind it. The front piece must move, and the one behind gets captured.",
+ task:"Move the white rook so it attacks the black king, with the black queen directly behind it.",
+ pcs:{h1:"wR",g2:"wK",d5:"bK",d8:"bQ"},from:"h1",ans:["d1"],lines:["d5","d8"],
+ hint:"Which file are the king and queen both on? Put the rook on that file.",
+ ok:"Skewer! The rook checks the king, and the queen is lined up behind it. Press Next step.",
+ no:"That move doesn’t line up the king and queen on one line. Find the file they share.",
+ script:[["d5","e5","The king is in check and must step aside…"],["d1","d8","…and the rook captures the queen behind it! A skewer is a pin in reverse."]],
+ ask:"The more valuable target is in front. Can I line two pieces up?"},
+disc:{g:1,name:"Discovered Attack",def:"A discovered attack happens when one piece moves out of the way and uncovers an attack from another piece behind it. If the uncovered attack is on the king, it’s a discovered check.",
+ task:"The white bishop is blocking the white rook. Move the bishop to a square that captures something while the rook gives check.",
+ pcs:{e1:"wR",e4:"wB",a1:"wK",e8:"bK",b7:"bQ"},from:"e4",dst:["d5","c6","b7","f5","g6","h7","d3","c2","b1","f3","g2","h1"],ans:["b7"],lf:"e1",lines:["e8"],
+ hint:"Your rook on e1 is blocked by your own bishop. Which bishop move captures a valuable piece AND opens the e-file?",
+ ok:"Discovered check! The bishop captured the queen and opened the rook’s line to the king. Black must answer the check instead of recapturing. Press Next step.",
+ no:"The rook’s check is uncovered either way, but this bishop move doesn’t win anything. Look for a move that captures with the check.",
+ script:[["e8","f8","Black must answer the check, so the king steps aside. White keeps the extra queen!"]],
+ ask:"What is my piece blocking? What opens up when I move it?"},
+castle:{g:2,name:"Castling",def:"Castling is a special move with the king and one rook. The king moves two squares toward the rook, and the rook jumps to the other side of the king.",
+ task:"Castle the white king: either kingside or queenside.",
+ pcs:{e1:"wK",a1:"wR",h1:"wR",e8:"bK"},from:"e1",dst:["d1","f1","d2","e2","f2","g1","c1"],ans:["g1","c1"],
+ play(s){mv("e1",s);s==="g1"?mv("h1","f1"):mv("a1","d1")},
+ hint:"The king moves two squares toward a rook, not just one.",
+ ok:"Castled! The king moved two squares and the rook jumped beside it. It tucks the king away and brings a rook toward the center. It’s the only move where two pieces move in one turn.",
+ no:"That’s an ordinary king move. Try the special two-square move toward a rook.",
+ ask:"Have neither piece moved? Is the path clear? Is the king safe from check along the way?"},
+promo:{g:2,name:"Pawn Promotion",def:"When a pawn reaches the farthest rank, it must be promoted to a queen, rook, bishop, or knight of its own color.",
+ task:"Advance the white pawn to the last rank, then choose its new piece.",
+ pcs:{e7:"wP",a1:"wK",h8:"bK"},from:"e7",dst:["e8"],ans:["e8"],promo:true,
+ msg:{Q:"A queen is the usual choice, the most powerful piece. Here it even gives check along the 8th rank!",R:"A rook is legal and also gives check here, but a queen is usually stronger.",B:"A bishop is legal, but from e8 it doesn’t attack the king.",N:"A knight is legal too! Choosing a knight is sometimes smart when its L-shaped jump creates a check or fork."},
+ hint:"The pawn needs just one step forward.",no:"",
+ ask:"Promotion doesn’t have to be a queen. The player chooses."},
+ep:{g:2,name:"En Passant",def:"If an enemy pawn jumps two squares and lands beside your pawn, your pawn may capture it as if it had moved only one square—but only on the very next move.",
+ task:"Black just played d7–d5. Capture it en passant with the white pawn.",
+ pcs:{e5:"wP",d5:"bP",e1:"wK",e8:"bK"},from:"e5",dst:["e6","d6"],ans:["d6"],
+ play(s){mv("e5","d6");delete P.d5},
+ hint:"Capture diagonally onto the square the black pawn jumped over.",
+ ok:"En passant! The pawn captured on d6 as if the black pawn had moved just one square.",
+ no:"That’s a normal pawn move—and you missed the chance! En passant must be played immediately, or it disappears.",
+ ask:"An unusual rule: learn the idea, but practice ordinary pawn moves first."}
+};
+const BS='<rect x="9" y="33" width="22" height="4" rx="2"/>',IC={P:'<circle cx="20" cy="12" r="5.5"/><path d="M14 33Q14 21 20 19Q26 21 26 33Z"/>'+BS,R:'<path d="M11 33V11h5v4h2v-4h4v4h2v-4h5v22z"/>'+BS,N:'<path d="M12 33C12 23 17 19 19 15L16 16L11 21L10 17L18 8L22 9C29 12 30 23 29 33Z"/>'+BS,B:'<path d="M20 5Q28 14 26 23Q25 28 28 33H12Q15 28 14 23Q12 14 20 5Z"/>'+BS,Q:'<path d="M10 14L15 25L20 12L25 25L30 14L28 33H12Z"/><circle cx="10" cy="11.5" r="2.5"/><circle cx="20" cy="8.5" r="2.5"/><circle cx="30" cy="11.5" r="2.5"/>'+BS,K:'<path d="M14 33Q13 23 20 19Q27 23 26 33Z"/><rect x="18.5" y="4" width="3" height="13"/><rect x="15" y="7.5" width="10" height="3"/>'+BS};
+const $=id=>document.getElementById(id),xy=s=>[FILES.indexOf(s[0]),8-+s[1]];
+let cur,key,P,stage,sel,solved;
+const mv=(f,t)=>{P[t]=P[f];delete P[f]};
+function dests(){if(cur.dst)return cur.dst;const [c,r]=xy(cur.from),own=P[cur.from][0],t=P[cur.from][1],out=[];
+ const add=(a,b)=>{if(a<0||a>7||b<0||b>7)return false;const q=FILES[a]+(8-b);if(P[q]&&P[q][0]===own)return false;out.push(q);return !P[q]};
+ if(t==="N")[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(d=>add(c+d[0],r+d[1]));
+ else[[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{let a=c+d[0],b=r+d[1];while(add(a,b)){a+=d[0];b+=d[1]}});
+ return out}
+function lines(f,tos,col){const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox","0 0 8 8");const [x1,y1]=xy(f);
+ tos.forEach(t=>{const [x2,y2]=xy(t),l=document.createElementNS(sv.namespaceURI,"line");[["x1",x1+.5],["y1",y1+.5],["x2",x2+.5],["y2",y2+.5],["stroke",col]].forEach(a=>l.setAttribute(a[0],a[1]));sv.appendChild(l)});$("board").appendChild(sv)}
+function draw(m={}){const b=$("board");b.innerHTML="";
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){const s=FILES[c]+(8-r),d=document.createElement("div");d.className="sq "+((r+c)%2?"d":"l")+(m[s]?" "+m[s]:"");
+  if(P[s])d.insertAdjacentHTML("beforeend",'<svg class="pc '+P[s][0]+'" viewBox="0 0 40 40">'+IC[P[s][1]]+'</svg>');
+  if(c===0||r===7){const k=document.createElement("i");k.textContent=(c===0?8-r:"")+(r===7?FILES[c]:"");d.appendChild(k)}
+  d.onclick=()=>click(s);b.appendChild(d)}}
+const say=(t,k)=>{$("fb").textContent=t;$("fb").className="fb "+(k||"")};
+function marks(){const m={};if(cur.pin){if(sel){dests().forEach(s=>m[s]="dest");m[cur.from]="pick"}}else if(!solved)dests().forEach(s=>m[s]="dest");return m}
+function load(k){key=k;cur=T[k];P={...cur.pcs};stage=0;sel=false;solved=false;$("promo").innerHTML="";
+ $("name").textContent=cur.name;$("def").textContent=cur.def;$("task").textContent=cur.task;$("ask").innerHTML="<span>Ask yourself:</span> "+cur.ask;$("next").disabled=true;
+ say(k==="ep"?"Black just jumped d7–d5, landing beside your pawn.":"Click a marked square to begin."+(cur.pin?"":" Need help? Press Hint."));
+ document.querySelectorAll(".tg button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+ draw(marks());if(k==="ep")lines("d7",["d5"],GY)}
+function click(s){
+ if(cur.pin){
+  if(s===cur.from&&!sel){sel=true;draw(marks());say("The knight is selected. Now try to move it to any marked square.");return}
+  if(sel&&dests().includes(s)){draw({[s]:"bad",e8:"bad",c6:"pick"});lines("b5",["e8"],RD);$("board").classList.add("shake");setTimeout(()=>$("board").classList.remove("shake"),400);
+   say("Illegal! If the knight moves, the bishop attacks the king on e8. The knight is pinned—it cannot leave the line.","no");return}
+  say("Click the black knight on c6 first.");return}
+ if(solved)return;
+ if(cur.ans.includes(s)){cur.play?cur.play(s):mv(cur.from,s);solved=true;draw({[s]:"good"});
+  if(cur.lines)lines(cur.lf||s,cur.lines,GR);
+  if(cur.promo){say("The pawn reached the last rank, so it must promote. Choose its new piece:");const c=$("promo");
+   [["Q","♕ Queen"],["R","♖ Rook"],["B","♗ Bishop"],["N","♘ Knight"]].forEach(([k,t])=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{P.e8="w"+k;draw({e8:"good"});c.innerHTML="";say(cur.msg[k],"ok")};c.appendChild(b)});return}
+  say(cur.ok,"ok");$("next").disabled=!cur.script;return}
+ if(dests().includes(s)){draw({...marks(),[s]:"bad"});say(cur.no,"no")}else say("Pick one of the marked squares.")}
+$("next").onclick=()=>{const st=cur.script&&cur.script[stage];if(!st)return;mv(st[0],st[1]);draw({[st[1]]:"good"});say(st[2],"ok");stage++;if(stage>=cur.script.length)$("next").disabled=true};
+$("show").onclick=()=>{if(cur.pin){sel=true;draw({c6:"pick",b5:"good",e8:"bad"});lines("b5",["c6","e8"],GR);say("The pin: bishop → knight → king. The knight can’t move without exposing its king.","ok");return}if(!solved)click(cur.ans[0])};
+$("hint").onclick=()=>say(cur.hint);
+$("reset").onclick=()=>load(key);
+Object.keys(T).forEach(k=>{const b=document.createElement("button");b.textContent=T[k].name.replace("The ","");b.dataset.k=k;b.onclick=()=>load(k);$("g"+T[k].g).appendChild(b)});
+load("fork");
+</script>
+</body>
+</html>
