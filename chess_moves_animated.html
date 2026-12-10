@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chess Moves in Motion: Animated Tactics and Special Moves</title>
+<meta name="claude:search" content="Animated chess lessons for beginners on a wooden board. Watch a fork, pin, skewer, discovered check, castling, pawn promotion and en passant play out step by step with captions, play, pause and replay controls. Looks like a classic chess set on a walnut table.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f4ead8;--gold:#e8c060;--card:#3a2a1f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:17px;padding:20px 16px 40px;background:radial-gradient(ellipse at 50% 0,#4a3424,#1c130d 70%) fixed}
+h1,h2{font-family:"Playfair Display",Georgia,serif;margin:0}
+h1{font-size:clamp(28px,6vw,42px);color:var(--gold)}
+.sub{opacity:.8;margin:4px 0 16px}
+.tg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.tg b{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);width:100px}
+button{font:inherit;color:var(--ink);background:#2a1d14;border:1px solid #6b4b33;border-radius:6px;padding:6px 16px;cursor:pointer}
+button.on{background:var(--gold);color:#2a1a0c;border-color:var(--gold)}
+.wrap{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-top:18px}
+.bw{--s:min(88vw,520px);flex:none}
+.frame{padding:14px;border-radius:8px;background:linear-gradient(135deg,#5a3b24,#3b2415 60%,#4e321f);box-shadow:0 14px 34px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.15)}
+.board{position:relative;width:var(--s);height:var(--s);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));box-shadow:0 0 0 2px #2a1a0e}
+.sq{position:relative;min-width:0;min-height:0}
+.sq.l{background:repeating-linear-gradient(92deg,rgba(120,80,30,.07) 0 2px,transparent 2px 7px),linear-gradient(135deg,#f3e1bf,#e6cb9b)}
+.sq.d{background:repeating-linear-gradient(92deg,rgba(0,0,0,.07) 0 2px,transparent 2px 7px),linear-gradient(135deg,#ad7a4d,#8c5c36)}
+.sq i{position:absolute;left:3px;bottom:1px;font:600 11px Georgia,serif;opacity:.7;color:#4a2f1a}
+.sq.d i{color:#f3e1bf}
+.sq::before{content:"";position:absolute;inset:0;background:transparent;transition:background .5s}
+.sq.good::before{background:rgba(80,170,70,.5)}.sq.bad::before{background:rgba(210,60,45,.5)}.sq.pick::before{background:rgba(255,225,80,.55)}
+.pl{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;width:12.5%;height:12.5%;padding:1.2%;z-index:1;transition:left .9s ease,top .9s ease,opacity .6s,transform .6s;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.4))}
+.nt .pc{transition:none}
+.pc.gone{opacity:0;transform:scale(.3)}
+.w{fill:#fbf5e4;stroke:#3a2a1c;stroke-width:1.6;stroke-linejoin:round}
+.b{fill:#1d1612;stroke:#7a6755;stroke-width:1.2;stroke-linejoin:round}
+.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.ov line{stroke-width:.11;stroke-linecap:round;stroke-dasharray:8;stroke-dashoffset:8;animation:dr .8s .3s forwards;opacity:.9}
+@keyframes dr{to{stroke-dashoffset:0}}
+.panel{flex:1;min-width:280px;max-width:520px}
+.panel h2{font-size:32px;color:var(--gold)}
+.def{margin:6px 0 14px}
+.cap{min-height:96px;background:var(--card);border-left:6px solid var(--gold);border-radius:6px;padding:12px 14px;margin-bottom:12px;font-size:18px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.dots{display:flex;gap:8px}
+.dots button{width:14px;height:14px;padding:0;border-radius:50%}
+@media (prefers-reduced-motion:reduce){.pc{transition:none}.ov line{animation:none;stroke-dashoffset:0}}
+body{background:#312e2b;color:#fff;font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;padding:0 0 32px}
+h1,h2{font-family:Nunito,system-ui,sans-serif;font-weight:900}
+h1{font-size:22px;color:#fff;padding:14px 14px 8px}
+.sub{display:none}
+.top{padding:0 14px 12px}
+select{width:100%;min-height:48px;font:inherit;font-weight:800;font-size:17px;background:#262421;color:#fff;border:2px solid #4a4744;border-radius:10px;padding:0 12px}
+.wrap{display:flex;flex-direction:column;gap:14px;margin:0}
+.bw{--s:min(100vw,560px);width:100%}
+.frame{padding:0;background:none;box-shadow:none;border-radius:0}
+.board{box-shadow:none}
+.sq.l{background:#eeeed2}.sq.d{background:#769656}
+.sq i{position:absolute;font:900 clamp(10px,2.8vw,13px) Nunito,sans-serif;opacity:1;left:auto;right:auto;top:auto;bottom:auto}
+.sq i.rk{top:2px;left:3px}.sq i.fl{right:3px;bottom:1px}
+.sq.l i{color:#769656}.sq.d i{color:#eeeed2}
+.sq.good::before{background:rgba(255,255,51,.55)}.sq.pick::before{background:rgba(255,255,51,.55)}.sq.bad::before{background:rgba(235,97,80,.75)}
+.pc{filter:none;padding:1.5%}
+.w{fill:#fff;stroke:#262421;stroke-width:1.8}
+.b{fill:#4b4947;stroke:#1f1d1b;stroke-width:1.8}
+.ov line{opacity:.8}
+.panel{padding:0 14px;max-width:none;min-width:0;width:100%}
+.panel h2{font-size:24px;color:#fff}
+.def{color:#bababa;font-size:15px;margin:2px 0 10px}
+.cap{background:#262421;border-left:6px solid #81b64c;border-radius:10px;min-height:92px;font-size:18px}
+button{touch-action:manipulation}
+.btns button{flex:1;min-height:50px;font-size:16px;font-weight:800;border:0;border-radius:10px;background:#3c3a37;color:#fff}
+#play{background:#81b64c;border-bottom:4px solid #45753c}
+.dots{justify-content:center;gap:14px;flex-wrap:wrap;padding-top:4px}
+.dots button{position:relative;width:16px;height:16px;padding:0;border:0;border-radius:50%;background:#5d5a56}
+.dots button::after{content:"";position:absolute;inset:-12px}
+.dots button.on{background:#81b64c}
+@media (min-width:860px){.wrap{flex-direction:row;justify-content:center;align-items:flex-start;gap:32px;padding:0 20px}.bw{--s:560px;width:auto}.panel{max-width:420px;padding:0}.top,h1{max-width:1000px;margin:0 auto}.frame{border-radius:6px;overflow:hidden}}
+</style>
+</head>
+<body>
+<h1>Chess Moves in Motion</h1>
+<div class="sub">Pick a lesson and watch it play. Pause, step, or replay anytime.</div>
+<div class="top"><select id="sel" aria-label="Choose a lesson"></select></div>
+<div class="wrap">
+ <div class="bw"><div class="frame"><div class="board" id="board"><div class="pl" id="pl"></div></div></div></div>
+ <div class="panel">
+  <h2 id="name"></h2><p class="def" id="def"></p>
+  <div class="cap" id="cap"></div>
+  <div class="btns"><button id="prev">◀ Back</button><button id="play">Pause</button><button id="nxt">Next ▶</button><button id="rep">Replay</button></div>
+  <div class="dots" id="dots"></div>
+ </div>
+</div>
+<script>
+const BS='<rect x="9" y="33" width="22" height="4" rx="2"/>',IC={P:'<circle cx="20" cy="12" r="5.5"/><path d="M14 33Q14 21 20 19Q26 21 26 33Z"/>'+BS,R:'<path d="M11 33V11h5v4h2v-4h4v4h2v-4h5v22z"/>'+BS,N:'<path d="M12 33C12 23 17 19 19 15L16 16L11 21L10 17L18 8L22 9C29 12 30 23 29 33Z"/>'+BS,B:'<path d="M20 5Q28 14 26 23Q25 28 28 33H12Q15 28 14 23Q12 14 20 5Z"/>'+BS,Q:'<path d="M10 14L15 25L20 12L25 25L30 14L28 33H12Z"/><circle cx="10" cy="11.5" r="2.5"/><circle cx="20" cy="8.5" r="2.5"/><circle cx="30" cy="11.5" r="2.5"/>'+BS,K:'<path d="M14 33Q13 23 20 19Q27 23 26 33Z"/><rect x="18.5" y="4" width="3" height="13"/><rect x="15" y="7.5" width="10" height="3"/>'+BS};
+const GR="#2e9d4f",RD="#d03a30",GY="#6b5238",FILES="abcdefgh";
+const A=(f,l,c=GR)=>l.map(t=>[f,t,c]);
+const ST=()=>{const o={},b="RNBQKBNR";for(let i=0;i<8;i++){o[FILES[i]+1]="w"+b[i];o[FILES[i]+2]="wP";o[FILES[i]+7]="bP";o[FILES[i]+8]="b"+b[i]}return o};
+const SC={
+rook:{g:0,name:"Rook",def:"Moves any number of squares horizontally or vertically, if its path is clear.",pcs:{d4:"wR",d6:"wP",g4:"bP"},steps:[
+ {c:"The white rook on d4 travels in straight lines."},
+ {a:A("d4",["a4","d1","d5","g4"]),h:[["d6","bad"],["g4","bad"]],c:"It can’t jump over its own pawn on d6, and it can capture the black pawn on g4."},
+ {m:[["d4","g4"]],h:[["g4","good"]],c:"It captures by moving onto an enemy piece’s square."}]},
+bishop:{g:0,name:"Bishop",def:"Moves any number of squares diagonally, if its path is clear.",pcs:{d4:"wB",b2:"wP",g7:"bP"},steps:[
+ {c:"The white bishop on d4 travels on diagonals."},
+ {a:A("d4",["a7","g1","c3","g7"]),h:[["b2","bad"],["g7","bad"]],c:"It stops before its own pawn on b2, and can capture the pawn on g7."},
+ {m:[["d4","g7"]],h:[["g7","good"]],c:"A bishop stays on the same square color for the entire game."}]},
+queen:{g:0,name:"Queen",def:"Combines rook and bishop movement: straight or diagonal.",pcs:{d4:"wQ"},steps:[
+ {c:"The queen can move like a rook or a bishop."},
+ {a:A("d4",["d8","d1","a4","h4","a7","g1","a1","h8"]),c:"Straight lines and diagonals are all open."},
+ {m:[["d4","h8"]],c:"She’s the most powerful piece, but she can’t jump over pieces either."}]},
+knight:{g:0,name:"Knight",def:"Moves in an L-shape: two squares one way, then one sideways. It can jump.",pcs:{d4:"wN",d5:"wP",c4:"wP",e4:"wP",d3:"wP"},steps:[
+ {c:"The knight on d4 is surrounded by its own pawns."},
+ {a:A("d4",["b3","b5","c2","c6","e2","e6","f3","f5"]),c:"Two squares in one direction, then one sideways."},
+ {m:[["d4","e6"]],h:[["e6","good"]],c:"It jumps right over the pawns. It’s the only piece that can."}]},
+king:{g:0,name:"King",def:"Moves one square in any direction, but never onto an attacked square.",pcs:{e4:"wK",f8:"bR"},steps:[
+ {c:"The white king can step one square in any direction."},
+ {a:A("e4",["d3","d4","d5","e3","e5"]),h:[["f3","bad"],["f4","bad"],["f5","bad"]],c:"But the black rook attacks the whole f-file, so those squares are off limits."},
+ {m:[["e4","e5"]],c:"The king is never captured. The game ends with checkmate."}]},
+pawn:{g:0,name:"Pawn",def:"Normally moves one square forward. From its starting square it may move two if both squares are clear.",pcs:{e2:"wP"},steps:[
+ {c:"A pawn on its starting square has a choice."},
+ {a:A("e2",["e3","e4"]),c:"One square or two, if both are clear."},
+ {m:[["e2","e4"]],c:"It jumped two squares."},
+ {m:[["e4","e5"]],c:"After that, it moves only one square at a time. White pawns move toward rank 8."}]},
+pcap:{g:0,name:"Pawn Capture",def:"A pawn captures one square diagonally forward, not straight ahead.",pcs:{e4:"wP",e5:"bP",d5:"bP",f5:"bP"},steps:[
+ {c:"The black pawn on e5 blocks the white pawn."},
+ {a:[["e4","e5",RD],["e4","d5",GR],["e4","f5",GR]],h:[["e5","bad"]],c:"It can’t capture straight ahead, but it can capture diagonally."},
+ {m:[["e4","d5"]],h:[["d5","good"]],c:"It captures one square diagonally forward."}]},
+turns:{g:3,name:"Turns",def:"White moves first, then players alternate. On your turn, move one piece to a legal square.",pcs:{e2:"wP",d7:"bP"},steps:[
+ {c:"White always moves first."},
+ {m:[["e2","e4"]],c:"White plays e4."},
+ {m:[["d7","d5"]],c:"Then Black takes a turn. Players alternate, one move each."},
+ {m:[["e4","d5"]],h:[["d5","good"]],c:"You may capture by moving onto an enemy piece’s square."}]},
+check:{g:3,name:"Check",def:"You may never make a move that leaves your own king in check.",pcs:{e1:"wK",e8:"bR"},steps:[
+ {c:"The black rook attacks the white king along the e-file."},
+ {a:[["e8","e1",RD]],h:[["e1","bad"]],c:"That’s check. White must respond right away."},
+ {m:[["e1","d1"]],c:"One way out is to move the king to a safe square. Blocking or capturing the attacker also works."}]},
+mist:{g:3,name:"Common Mistakes",def:"Five movement mistakes beginners often make.",pcs:{c1:"wB"},steps:[
+ {c:"Let’s look at five common mistakes."},
+ {a:[["c1","h6",GR],["c1","c2",RD]],h:[["c2","bad"]],c:"1. A bishop stays on the same square color all game. It never moves straight."},
+ {set:{d4:"wR"},a:[["d4","d8",GR],["d4","g7",RD],["d4","a1",RD]],h:[["g7","bad"],["a1","bad"]],c:"2. A rook does not move diagonally."},
+ {set:{d4:"wN"},a:[["d4","e6",GR],["d4","d7",RD]],h:[["d7","bad"]],c:"3. A knight’s L-shape is two squares plus one, not three in a straight line."},
+ {set:{e4:"wP",e5:"bP"},a:[["e4","e5",RD]],h:[["e5","bad"]],c:"4. A pawn can’t capture a piece directly in front of it."},
+ {set:{e1:"wK",d8:"bR"},a:[["e1","d1",RD]],h:[["d1","bad"],["d2","bad"]],c:"5. A king can’t move onto an attacked square."}]},
+stale:{g:3,name:"Stalemate",def:"The player to move has no legal move, but the king is not in check. The game is a draw.",pcs:{g6:"wK",h8:"bK",e7:"wQ"},steps:[
+ {c:"White is winning, but one careless move can throw it away."},
+ {m:[["e7","f7"]],a:[["f7","g8",RD],["f7","h7",RD]],h:[["g8","bad"],["g7","bad"],["h7","bad"]],c:"Qf7?? Black’s king is not in check, but every square it could go to is attacked."},
+ {c:"Stalemate: no legal move and no check. The game is a draw."}]},
+rep:{g:3,name:"Threefold Repetition",def:"If the same position occurs three times, a player may claim a draw.",pcs:{g1:"wK",g8:"bK",a1:"wR",a8:"bR"},steps:[
+ {c:"This position has occurred 1 time."},
+ {m:[["g1","h1"],["g8","h8"]],c:"Both sides shuffle their kings…"},
+ {m:[["h1","g1"],["h8","g8"]],c:"…and back. The same position has now occurred 2 times."},
+ {m:[["g1","h1"],["g8","h8"]],c:"Shuffle again…"},
+ {m:[["h1","g1"],["h8","g8"]],h:[["g1","good"],["g8","good"]],c:"3 times! A player may claim a draw."}]},
+fifty:{g:3,name:"50-Move Rule",def:"A player may claim a draw after 50 moves by each side with no pawn move or capture.",pcs:{g1:"wK",a1:"wR",g8:"bK",a8:"bR"},steps:[
+ {c:"Moves without a pawn move or a capture: 0"},
+ {m:[["a1","b1"],["a8","b8"]],c:"Move 1, no pawn moves, no captures."},
+ {m:[["b1","a1"],["b8","a8"]],c:"Move 25, still no pawn move or capture."},
+ {m:[["a1","b1"],["a8","b8"]],c:"Move 50! A player may claim a draw."},
+ {c:"Players may also simply agree to a draw. Either way, a draw ends the game without a winner."}]},
+openstrat:{g:4,name:"Opening Strategy",def:"A simple plan: control the center, develop your pieces, and keep your king safe.",pcs:ST(),steps:[
+ {c:"Every game starts from the same position. What’s a good plan?"},
+ {m:[["e2","e4"],["d2","d4"]],h:[["e4","pick"],["d4","pick"],["e5","pick"],["d5","pick"]],c:"Control the center. Pieces are more active when they influence the middle."},
+ {m:[["g1","f3"],["f1","c4"]],c:"Develop: bring knights and bishops out so they can join the game."},
+ {m:[["e1","g1"],["h1","f1"]],c:"King safety: consider castling instead of leaving the king in the center."},
+ {m:[["f3","g5"]],h:[["b1","bad"],["c1","bad"]],c:"Don’t rush: moving one piece again and again leaves the others stuck at home."}]},
+openline:{g:4,name:"Practice Line",def:"A simple development plan. It’s an example line, not a forced sequence.",pcs:ST(),steps:[
+ {c:"Here is a simple opening: 1. e4 e5 2. Nf3 Nc6 3. Bc4."},
+ {m:[["e2","e4"]],c:"1. e4: White moves a central pawn two squares."},
+ {m:[["e7","e5"]],c:"1… e5: Black contests the center."},
+ {m:[["g1","f3"]],a:[["f3","e5",GR]],c:"2. Nf3: White develops a knight and attacks the e5 pawn."},
+ {m:[["b8","c6"]],a:[["c6","e5",GR]],c:"2… Nc6: Black develops a knight and defends e5."},
+ {m:[["f1","c4"]],a:[["c4","f7",GR]],c:"3. Bc4: White develops the bishop and puts pressure toward f7."}]},
+movechk:{g:4,name:"Move Check",def:"Before every move, ask: Threat? Purpose? Reply?",pcs:{e1:"wK",d2:"wP",e4:"wP",f6:"bN",e8:"bK"},steps:[
+ {c:"White is about to move. Time for the three-question check."},
+ {a:[["f6","e4",RD]],h:[["e4","bad"]],c:"1. THREAT: what is my opponent threatening? The knight attacks my pawn on e4."},
+ {m:[["d2","d3"]],a:[["d3","e4",GR]],h:[["d3","good"]],c:"2. PURPOSE: what does my move achieve? d3 defends the pawn."},
+ {a:[["f6","e4",RD],["d3","e4",GR]],c:"3. REPLY: what is my opponent’s best response? If Black captures, I can take back."}]},
+fork:{g:1,name:"The Fork",def:"One piece attacks two or more enemy pieces at the same time.",pcs:{d5:"wN",e8:"bK",a8:"bR",e1:"wK"},steps:[
+ {c:"White’s knight on d5 is looking for a square that attacks two pieces at once."},
+ {m:[["d5","c7"]],a:[["c7","e8",GR],["c7","a8",GR]],h:[["c7","good"]],c:"Nc7+! The knight attacks the king AND the rook. That’s a fork."},
+ {m:[["e8","f7"]],a:[["c7","a8",GR]],c:"Black must save the king (it’s in check)…"},
+ {m:[["c7","a8"]],h:[["a8","good"]],c:"…so the knight captures the rook. The fork wins material!"}]},
+pin:{g:1,name:"The Pin",def:"A piece can’t safely move because it would expose a more valuable piece behind it.",pcs:{b5:"wB",c6:"bN",e8:"bK",e1:"wK"},steps:[
+ {c:"The white bishop attacks the black knight."},
+ {a:[["b5","c6",GR],["c6","e8",RD]],h:[["e8","bad"]],c:"Behind the knight sits the black king. The knight is pinned."},
+ {m:[["c6","d4"]],a:[["b5","e8",RD]],h:[["e8","bad"]],c:"If the knight moved away, the bishop would attack the king. That move is illegal!"},
+ {m:[["d4","c6"]],a:[["b5","c6",GR]],c:"So the knight is stuck. A pin limits the opponent’s choices."}]},
+skewer:{g:1,name:"The Skewer",def:"A valuable piece is attacked first, with another piece behind it. The front piece must move, and the one behind is captured.",pcs:{h1:"wR",g2:"wK",d5:"bK",d8:"bQ"},steps:[
+ {c:"White’s rook can line up the black king with the queen behind it."},
+ {m:[["h1","d1"]],a:[["d1","d5",GR],["d5","d8",RD]],h:[["d5","bad"]],c:"Rd1+! The rook attacks the king, and the queen is directly behind it."},
+ {m:[["d5","e5"]],a:[["d1","d8",GR]],c:"The king must step out of check…"},
+ {m:[["d1","d8"]],h:[["d8","good"]],c:"…and the rook captures the queen. A skewer is a pin in reverse."}]},
+disc:{g:1,name:"Discovered Attack",def:"A piece moves out of the way and uncovers an attack from another piece behind it. If that attack is on the king, it’s a discovered check.",pcs:{e1:"wR",e4:"wB",a1:"wK",e8:"bK",b7:"bQ"},steps:[
+ {c:"The white bishop blocks its own rook’s line to the black king."},
+ {a:[["e1","e4",GY],["e4","b7",GR]],h:[["e4","pick"]],c:"If the bishop moves, the rook’s attack is uncovered. The bishop can also capture the queen."},
+ {m:[["e4","b7"]],a:[["e1","e8",GR]],h:[["e8","bad"],["b7","good"]],c:"Bxb7+! The bishop captures the queen, and the rook gives a discovered check."},
+ {m:[["e8","f8"]],c:"Black must answer the check, so White keeps the extra queen."}]},
+castle:{g:2,name:"Castling",def:"A special move with the king and one rook. It can only be used if neither piece has moved and the squares between them are empty.",pcs:{e1:"wK",a1:"wR",h1:"wR",e8:"bK"},steps:[
+ {h:[["e1","pick"],["h1","pick"]],c:"The king and the rook on h1 have not moved, and f1 and g1 are empty."},
+ {m:[["e1","g1"],["h1","f1"]],h:[["g1","good"],["f1","good"]],c:"The king moves two squares toward the rook, and the rook jumps to the other side of the king."},
+ {c:"Castling is the only move where two pieces move on the same turn. It tucks the king away and brings a rook toward the center."}]},
+promo:{g:2,name:"Pawn Promotion",def:"A pawn that reaches the farthest rank must be promoted to a queen, rook, bishop, or knight.",pcs:{e7:"wP",a1:"wK",h8:"bK"},steps:[
+ {c:"The white pawn on e7 is one step from the last rank."},
+ {m:[["e7","e8"]],h:[["e8","pick"]],c:"The pawn reaches the farthest rank. It must now be promoted."},
+ {pr:["e8","Q"],a:[["e8","h8",GR]],h:[["e8","good"]],c:"A queen is the usual choice, and here it even gives check!"},
+ {pr:["e8","N"],h:[["e8","good"]],c:"The player chooses. A knight is also allowed, and can be useful when its L-shaped jump makes a fork."}]},
+ep:{g:2,name:"En Passant",def:"A special pawn capture, allowed only on the very next move after an enemy pawn jumps two squares.",pcs:{e5:"wP",d7:"bP",e1:"wK",e8:"bK"},steps:[
+ {c:"White’s pawn on e5 is ready. Black’s pawn is still on d7."},
+ {m:[["d7","d5"]],a:[["d7","d5",GY]],h:[["d5","pick"]],c:"Black jumps two squares and lands right beside the white pawn."},
+ {a:[["e5","d6",GR]],h:[["d6","good"]],c:"White may capture it as if it had moved only one square, landing on d6."},
+ {m:[["e5","d6"]],rm:["d5"],h:[["d6","good"]],c:"En passant! It must be done immediately, or the chance disappears."}]}
+};
+const $=id=>document.getElementById(id),xy=s=>[FILES.indexOf(s[0]),8-+s[1]];
+const board=$("board"),pl=$("pl"),SQ={};
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){const s=FILES[c]+(8-r),d=document.createElement("div");d.className="sq "+((r+c)%2?"d":"l");
+ if(c===0){const k=document.createElement("i");k.className="rk";k.textContent=8-r;d.appendChild(k)}if(r===7){const k=document.createElement("i");k.className="fl";k.textContent=FILES[c];d.appendChild(k)}
+ board.insertBefore(d,pl);SQ[s]=d}
+let sc,key,PS,cur,playing=true,timer;
+const at=s=>PS.find(p=>!p.dead&&p.sq===s);
+function place(p){const [c,r]=xy(p.sq);p.el.style.left=c*12.5+"%";p.el.style.top=r*12.5+"%"}
+function icon(p){p.el.setAttribute("class","pc "+p.c);p.el.innerHTML=IC[p.t]}
+function kill(p){if(p){p.dead=true;p.el.classList.add("gone")}}
+function apply(st){
+ if(st.set){pl.innerHTML="";PS=[];mk(st.set)}
+ (st.m||[]).forEach(([f,t])=>{const p=at(f);kill(at(t));p.sq=t;place(p)});
+ (st.rm||[]).forEach(s=>kill(at(s)));
+ if(st.pr){const p=at(st.pr[0]);p.t=st.pr[1];icon(p)}
+ Object.values(SQ).forEach(e=>e.classList.remove("good","bad","pick"));
+ (st.h||[]).forEach(([s,k])=>SQ[s].classList.add(k));
+ const o=board.querySelector(".ov");if(o)o.remove();
+ if(st.a){const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox","0 0 8 8");sv.setAttribute("class","ov");
+  st.a.forEach(([f,t,col])=>{const [x1,y1]=xy(f),[x2,y2]=xy(t),l=document.createElementNS(sv.namespaceURI,"line");[["x1",x1+.5],["y1",y1+.5],["x2",x2+.5],["y2",y2+.5],["stroke",col]].forEach(a=>l.setAttribute(a[0],a[1]));sv.appendChild(l)});board.appendChild(sv)}
+ $("cap").textContent=st.c||$("cap").textContent;
+ document.querySelectorAll("#dots button").forEach((b,i)=>b.classList.toggle("on",i===cur))}
+function mk(o){Object.entries(o).forEach(([s,v])=>{const el=document.createElementNS("http://www.w3.org/2000/svg","svg");el.setAttribute("viewBox","0 0 40 40");pl.appendChild(el);
+  const p={sq:s,c:v[0],t:v[1],el};icon(p);place(p);PS.push(p)})}
+function build(i){pl.innerHTML="";PS=[];
+ mk(sc.pcs);
+ pl.classList.add("nt");cur=-1;for(let k=0;k<=i;k++){cur=k;apply(sc.steps[k])}
+ void pl.offsetWidth;pl.classList.remove("nt")}
+function go(i){if(i===cur+1){cur=i;apply(sc.steps[i])}else build(i)}
+function tick(){clearTimeout(timer);if(!playing)return;timer=setTimeout(()=>{if(cur<sc.steps.length-1){go(cur+1);tick()}else{playing=false;upd()}},3300)}
+function upd(){$("play").textContent=playing?"Pause":(cur>=sc.steps.length-1?"Replay":"Play")}
+function load(k){key=k;sc=SC[k];$("name").textContent=sc.name;$("def").textContent=sc.def;
+ $("sel").value=k;
+ $("dots").innerHTML="";sc.steps.forEach((_,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Step "+(i+1));b.onclick=()=>{playing=false;go(i);upd()};$("dots").appendChild(b)});
+ build(0);playing=true;upd();tick()}
+$("play").onclick=()=>{if(!playing&&cur>=sc.steps.length-1){build(0);playing=true}else playing=!playing;upd();tick()};
+$("nxt").onclick=()=>{playing=false;if(cur<sc.steps.length-1)go(cur+1);upd()};
+$("prev").onclick=()=>{playing=false;if(cur>0)go(cur-1);upd()};
+$("rep").onclick=()=>{build(0);playing=true;upd();tick()};
+const GN=["Piece moves","Tactics","Special moves","Rules","Opening"];
+[0,3,1,2,4].forEach(g=>{const og=document.createElement("optgroup");og.label=GN[g];Object.keys(SC).filter(k=>SC[k].g===g).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=SC[k].name;og.appendChild(o)});$("sel").appendChild(og)});
+$("sel").onchange=e=>load(e.target.value);
+load("fork");
+</script>
+</body>
+</html>
